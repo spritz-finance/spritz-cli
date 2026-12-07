@@ -26,7 +26,11 @@ func (c *Client) CreateQuote(req *CreateQuoteRequest) (json.RawMessage, error) {
 }
 
 func (c *Client) GetQuote(quoteID string) (json.RawMessage, error) {
-	resp, err := c.do("GET", "/v1/off-ramp-quotes/"+quoteID, nil)
+	id, err := pathSegment(quoteID)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.do("GET", "/v1/off-ramp-quotes/"+id, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +38,11 @@ func (c *Client) GetQuote(quoteID string) (json.RawMessage, error) {
 }
 
 func (c *Client) CreateTransaction(quoteID string, req *CreateTransactionRequest) (json.RawMessage, error) {
-	resp, err := c.do("POST", "/v1/off-ramp-quotes/"+quoteID+"/transaction", req)
+	id, err := pathSegment(quoteID)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.do("POST", "/v1/off-ramp-quotes/"+id+"/transaction", req)
 	if err != nil {
 		return nil, err
 	}

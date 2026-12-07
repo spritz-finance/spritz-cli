@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -112,4 +113,15 @@ func decodeJSONRaw(resp *http.Response) (json.RawMessage, error) {
 		return nil, fmt.Errorf("failed to decode response: %w", err)
 	}
 	return raw, nil
+}
+
+// pathSegment escapes a caller-supplied ID for use as a single URL path segment.
+// It rejects IDs that would change which endpoint the request reaches: empty
+// (hits the collection), "." or ".." (dot segments a server or proxy may resolve).
+func pathSegment(id string) (string, error) {
+	switch id {
+	case "", ".", "..":
+		return "", fmt.Errorf("invalid ID %q", id)
+	}
+	return url.PathEscape(id), nil
 }
