@@ -1,6 +1,9 @@
 package api
 
-import "strings"
+import (
+	"net/url"
+	"strings"
+)
 
 type BankAccount struct {
 	ID                 string   `json:"id"`
@@ -36,7 +39,7 @@ func (c *Client) CreateBankAccount(body map[string]interface{}) (*BankAccount, e
 }
 
 func (c *Client) DeleteBankAccount(accountID string) error {
-	resp, err := c.do("DELETE", "/v1/bank-accounts/"+accountID, nil)
+	resp, err := c.do("DELETE", "/v1/bank-accounts/"+url.PathEscape(accountID), nil)
 	if err != nil {
 		return err
 	}
