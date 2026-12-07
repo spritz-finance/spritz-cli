@@ -69,3 +69,28 @@ func TestPlainIDsUnchanged(t *testing.T) {
 		t.Fatalf("path = %q, want %q", got, want)
 	}
 }
+
+func TestUnsafePathIDsRejected(t *testing.T) {
+	for _, id := range []string{"", ".", ".."} {
+		calls := map[string]func(c *Client) error{
+			"delete bank account": func(c *Client) error { return c.DeleteBankAccount(id) },
+			"get quote":           func(c *Client) error { _, err := c.GetQuote(id); return err },
+			"create transaction": func(c *Client) error {
+				_, err := c.CreateTransaction(id, &CreateTransactionRequest{})
+				return err
+			},
+		}
+		for name, call := range calls {
+			t.Run(name+"/"+id, func(t *testing.T) {
+				got := "<no request>"
+				c := newRecordingServer(t, &got)
+				if err := call(c); err == nil {
+					t.Fatalf("expected error for ID %q", id)
+				}
+				if got != "<no request>" {
+					t.Fatalf("request was sent to %q", got)
+				}
+			})
+		}
+	}
+}
